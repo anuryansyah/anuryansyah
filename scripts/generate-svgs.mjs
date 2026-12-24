@@ -15,7 +15,36 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
 const ASSETS_DIR = path.join(ROOT_DIR, "assets");
+const FONTS_DIR = path.join(__dirname, "fonts");
 const USE_FALLBACK_ONLY = process.argv.includes("--fallback");
+
+function loadFontFaceCss() {
+  const specs = [
+    {
+      family: "Space Grotesk",
+      file: "space-grotesk-latin.woff2",
+      weight: "400 900",
+    },
+    {
+      family: "JetBrains Mono",
+      file: "jetbrains-mono-latin.woff2",
+      weight: "400 800",
+    },
+  ];
+  const rules = [];
+  for (const spec of specs) {
+    const p = path.join(FONTS_DIR, spec.file);
+    if (fs.existsSync(p)) {
+      const b64 = fs.readFileSync(p).toString("base64");
+      rules.push(
+        `    @font-face { font-family: '${spec.family}'; font-style: normal; font-weight: ${spec.weight}; src: url('data:font/woff2;base64,${b64}') format('woff2'); }`
+      );
+    }
+  }
+  return rules.join("\n");
+}
+
+const EMBEDDED_FONT_CSS = loadFontFaceCss();
 
 // -----------------------------------------------------------------------------
 // Profile & Repo Configuration
@@ -180,7 +209,7 @@ function svgShell(width, height, body) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none" role="img">
   <style>
-    .sans { font-family: ${FONT_SANS}; }
+${EMBEDDED_FONT_CSS ? EMBEDDED_FONT_CSS + "\n" : ""}    .sans { font-family: ${FONT_SANS}; }
     .mono { font-family: ${FONT_MONO}; }
   </style>
 ${body}

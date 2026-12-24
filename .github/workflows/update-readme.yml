@@ -8,6 +8,7 @@ on:
   push:
     paths:
       - "scripts/generate-svgs.mjs"
+      - "scripts/fonts/**"
       - ".github/workflows/update-readme.yml"
 
 permissions:
