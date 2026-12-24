@@ -456,16 +456,23 @@ ${rects}`;
 }
 
 function renderHero(data, t) {
-  const W = 840;
-  const H = 264;
+  const bioLines = wrapText(CONFIG.bio, 72, 3);
+  const bioStartY = 138;
+  const bioLineHeight = 20;
+  const lastBioY = bioStartY + (bioLines.length - 1) * bioLineHeight;
+  const statusY = lastBioY + 26;
+  const btnY = statusY + 18;
   const cardW = 832;
-  const cardH = 256;
+  const cardH = btnY + 34 + 28;
+  const W = 840;
+  const H = cardH + 8;
+  const avatarSize = 144;
+  const avatarY = Math.round((cardH - avatarSize) / 2);
 
-  const bioLines = wrapText(CONFIG.bio, 58, 3);
   const bioSvg = bioLines
     .map(
       (line, i) =>
-        `  <text x="30" y="${138 + i * 21}" class="sans" font-size="13.5" font-weight="500" fill="${t.muted}">${esc(line)}</text>`
+        `  <text x="30" y="${bioStartY + i * bioLineHeight}" class="sans" font-size="13.5" font-weight="500" fill="${t.muted}">${esc(line)}</text>`
     )
     .join("\n");
 
@@ -474,17 +481,17 @@ function renderHero(data, t) {
   <text x="30" y="84" class="sans" font-size="34" font-weight="900" fill="${t.fg}" letter-spacing="-0.9">${esc(CONFIG.name)}</text>
   <text x="30" y="112" class="sans" font-size="17" font-weight="700" fill="${t.primary}">${esc(CONFIG.role)}</text>
 ${bioSvg}
-  <circle cx="35" cy="186" r="4.5" fill="${t.status}"/>
-  <text x="48" y="190" class="sans" font-size="13" font-weight="700" fill="${t.fg}">${esc(CONFIG.statusText)}</text>
-${actionButton(30, 204, 174, 34, CONFIG.portfolioLabel, t)}
-${renderAvatar(658, 56, 144, t, data.avatarDataUri)}`;
+  <circle cx="35" cy="${statusY}" r="4.5" fill="${t.status}"/>
+  <text x="48" y="${statusY + 4}" class="sans" font-size="13" font-weight="700" fill="${t.fg}">${esc(CONFIG.statusText)}</text>
+${actionButton(30, btnY, 174, 34, CONFIG.portfolioLabel, t)}
+${renderAvatar(658, avatarY, avatarSize, t, data.avatarDataUri)}`;
 
   return svgShell(W, H, body);
 }
 
 function renderOverview(data, t) {
   const W = 840;
-  const H = 290;
+  const H = 342;
   const cardW = 832;
 
   const topLangs = data.languages.slice(0, 3).map((l) => l.name).join(" · ");
@@ -551,35 +558,36 @@ ${brutalCard(0, 34, cardW, 96, 5, t)}
 ${evalSvg}
   <text x="0" y="178" class="sans" font-size="17" font-weight="900" fill="${t.fg}" letter-spacing="-0.3">Proof at a glance</text>
 ${brutalCard(0, 192, cardW, 92, 5, t)}
-${statsSvg}`;
+${statsSvg}
+  <text x="0" y="330" class="sans" font-size="17" font-weight="900" fill="${t.fg}" letter-spacing="-0.3">Selected work</text>`;
 
   return svgShell(W, H, body);
 }
 
 function renderRepoCard(repo, t) {
   const W = 412;
-  const H = 208;
+  const H = 204;
   const cardW = 406;
-  const cardH = 202;
+  const cardH = 198;
 
   const descLines = wrapText(repo.description, 46, 3);
   const descSvg = descLines
     .map(
       (ln, i) =>
-        `  <text x="22" y="${100 + i * 18.5}" class="sans" font-size="12.5" font-weight="500" fill="${t.muted}">${esc(ln)}</text>`
+        `  <text x="22" y="${96 + i * 19}" class="sans" font-size="12.5" font-weight="500" fill="${t.muted}">${esc(ln)}</text>`
     )
     .join("\n");
 
   const body = `${brutalCard(0, 0, cardW, cardH, 5, t)}
   <text x="22" y="34" class="mono" font-size="10.5" font-weight="800" fill="${t.primary}" letter-spacing="0.8">${esc(repo.index)} // REPOSITORY</text>
   <text x="${cardW - 22}" y="34" text-anchor="end" class="mono" font-size="10.5" font-weight="500" fill="${t.muted}">${esc(repo.domain)}</text>
-  <text x="22" y="70" class="sans" font-size="22" font-weight="900" fill="${t.fg}">${esc(repo.name)}</text>
+  <text x="22" y="68" class="sans" font-size="22" font-weight="900" fill="${t.fg}">${esc(repo.name)}</text>
 ${descSvg}
-  <line x1="22" y1="158" x2="${cardW - 22}" y2="158" stroke="${t.divider}" stroke-width="1"/>
-  <rect x="22" y="172" width="9" height="9" fill="${t.primary}"/>
-  <text x="37" y="181" class="mono" font-size="11.5" font-weight="700" fill="${t.fg}">${esc(repo.language)}</text>
-  <text x="132" y="181" class="mono" font-size="11.5" font-weight="600" fill="${t.muted}">☆ ${repo.stars}  ⑂ ${repo.forks}</text>
-  <text x="${cardW - 22}" y="181" text-anchor="end" class="sans" font-size="12" font-weight="800" fill="${t.primary}">Read repo →</text>`;
+  <line x1="22" y1="150" x2="${cardW - 22}" y2="150" stroke="${t.divider}" stroke-width="1"/>
+  <rect x="22" y="164" width="9" height="9" fill="${t.primary}"/>
+  <text x="37" y="173" class="mono" font-size="11.5" font-weight="700" fill="${t.fg}">${esc(repo.language)}</text>
+  <text x="132" y="173" class="mono" font-size="11.5" font-weight="600" fill="${t.muted}">☆ ${repo.stars}  ⑂ ${repo.forks}</text>
+  <text x="${cardW - 22}" y="173" text-anchor="end" class="sans" font-size="12" font-weight="800" fill="${t.primary}">Read repo →</text>`;
 
   return svgShell(W, H, body);
 }
